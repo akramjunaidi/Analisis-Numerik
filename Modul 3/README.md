@@ -1,51 +1,93 @@
-# Modul 3: Penyelesaian SPL — Metode Jacobi & Gauss-Seidel
+# Modul 3 — Penyelesaian SPL Iteratif: Jacobi dan Gauss–Seidel
 
-Implementasi dua metode iteratif untuk mencari solusi Sistem Persamaan Linear $Ax = b$ berukuran $3 \times 3$ mulai dari tebakan awal $x^{(0)} = [0, 0, 0]$ dengan toleransi $10^{-6}$ dan batas $15$ iterasi:
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Iterative%20Linear%20Solvers-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Methods-Jacobi%20%7C%20Gauss--Seidel-16A085?style=flat-square">
+</p>
 
-$$A = \begin{bmatrix} 6.0 & -2.0 & 3.0 \\ -2.0 & -3.0 & 0.0 \\ 1.0 & 1.0 & -4.0 \end{bmatrix}, \quad b = \begin{bmatrix} 12.0 \\ 12.0 \\ 8.0 \end{bmatrix}$$
+## 1. Konteks Permasalahan
 
----
+Modul ini mengkaji penyelesaian sistem (A\mathbf{x}=\mathbf b) melalui pembaruan nilai secara berulang. Sistem yang digunakan:
 
-## Gambaran & Ilustrasi Konsep
+[
+A=\begin{bmatrix}6&-2&3\\-2&-3&0\\1&1&-4\end{bmatrix},
+\qquad
+\mathbf b=\begin{bmatrix}12\\12\\8\end{bmatrix}
+]
 
-Berbeda dengan Eliminasi Gauss yang mengubah bentuk matriks secara langsung, metode iteratif bekerja dengan cara **menebak lalu memperbaiki tebakan secara berulang** hingga angkanya berhenti berubah (konvergen).
+Tebakan awal (\mathbf{x}^{(0)}=[0,0,0]^T), toleransi (10^{-6}), dan batas iterasi 15.
 
-```text
-  METODE JACOBI (Serentak / Paralel)
-  Tebakan Lama [x0, y0, z0] ──► Hitung semua (x1, y1, z1) bersamaan ──► Update serentak
+## 2. Tujuan Pembelajaran
 
-  METODE GAUSS-SEIDEL (Estafet Langsung)
-  x0 ──► Hitung x1 ──(langsung dipakai!)──► Hitung y1 ──(langsung dipakai!)──► Hitung z1
+- Menjelaskan perbedaan metode langsung dan iteratif.
+- Mengimplementasikan iterasi Jacobi dan Gauss–Seidel.
+- Mengukur perubahan solusi menggunakan norma tak hingga.
+- Mengevaluasi konvergensi dan pengaruh karakteristik matriks.
+
+## 3. Formulasi Metode
+
+Untuk persamaan ke-(i), bentuk umum pembaruan Jacobi adalah:
+
+[
+x_i^{(k+1)}=\frac{1}{a_{ii}}
+\left(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\right)
+]
+
+Gauss–Seidel menggunakan nilai terbaru yang sudah dihitung pada iterasi yang sama:
+
+[
+x_i^{(k+1)}=\frac{1}{a_{ii}}
+\left(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}
+-\sum_{j>i}a_{ij}x_j^{(k)}\right)
+]
+
+```mermaid
+flowchart LR
+ A["Vektor tebakan x(k)"] --> B["Hitung komponen baru"]
+ B --> C{"Metode"}
+ C --> D["Jacobi: semua komponen memakai x(k)"]
+ C --> E["Gauss–Seidel: pakai nilai terbaru secara langsung"]
+ D --> F["Bentuk x(k+1)"]
+ E --> F
+ F --> G["Hitung galat antar iterasi"]
+ G --> H{"Galat < toleransi?"}
+ H -->|Tidak| A
+ H -->|Ya| I["Konvergen"]
 ```
 
-1. **Metode Jacobi**
-   * **Analogi Sederhana:** Seperti kerja kelompok di mana semua anggota menghitung bagian masing-masing menggunakan catatan dari putaran sebelumnya. Hasil hitungan baru ditampung dulu di kertas terpisah (`x_baru`), lalu ditukar serentak setelah satu putaran penuh selesai.
-2. **Metode Gauss-Seidel**
-   * **Analogi Sederhana:** Seperti lari estafet tanpa menunggu. Begitu nilai $x$ terbaru ketemu di baris pertama, angka segar itu **langsung dipakai detik itu juga** untuk menghitung $y$ di baris kedua, dan keduanya langsung dipakai menghitung $z$. Karena selalu memakai informasi paling mutakhir, metode ini jauh lebih cepat mencapai konvergensi.
+## 4. Hasil Eksperimen
 
----
+Galat iterasi dievaluasi menggunakan norma tak hingga:
 
-## Alur Kerja Kode
+[
+e_k=\|\mathbf{x}^{(k+1)}-\mathbf{x}^{(k)}\|_\infty
+]
 
-1. **Inisialisasi:** Menyiapkan vektor tebakan awal nol `x = np.zeros(n)` dan format tabel output.
-2. **Perhitungan per Putaran:**
-   * *Jacobi* menyisihkan elemen diagonal (`if j != i`) dan menyimpan hasil ke array baru `x_baru` sebelum menimpa `x`.
-   * *Gauss-Seidel* menyalin `x_lama = x.copy()`, membagi penjumlahan menjadi `sumber_1` (variabel yang sudah diperbarui) dan `sumber_2` (variabel lama), lalu langsung memperbarui `x[i]`.
-3. **Evaluasi Galat:** Mengukur pergeseran terbesar antar-iterasi menggunakan norma takhingga (`np.linalg.norm(..., ord=np.inf)`). Program berhenti saat `galat < 1e-6`.
+| Metode | Iterasi | Galat akhir | Status pada batas 15 iterasi |
+|---|---:|---:|---|
+| Jacobi | 15 | 0.001699 | Belum mencapai toleransi (10^{-6}) |
+| Gauss–Seidel | 12 | sekitar 0.000001 | Notebook melaporkan konvergensi |
 
----
+Solusi Gauss–Seidel yang dilaporkan mendekati:
 
-## Perbandingan Kecepatan Konvergensi
+[
+(x,y,z)=(1.714286,-5.142857,-2.857143)
+]
 
-| Metode | Jumlah Iterasi | Galat Akhir | Nilai $x$ | Nilai $y$ | Nilai $z$ | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Jacobi** | 15 (Batas Maks) | `0.001699` | `1.714766` | `-5.142044` | `-2.857354` | Belum mencapai toleransi $10^{-6}$ |
-| **Gauss-Seidel** | **12 Iterasi** | **`0.000001`** | **`1.714286`** | **`-5.142857`** | **`-2.857143`** | **Konvergen lebih cepat** |
+## 5. Interpretasi dan Catatan Kritis
 
----
+Pada eksperimen ini, Gauss–Seidel mencapai kriteria berhenti lebih cepat daripada Jacobi. Namun, **Gauss–Seidel tidak selalu lebih cepat atau selalu konvergen**. Konvergensi bergantung pada sifat matriks iterasi; dominasi diagonal merupakan salah satu kondisi cukup yang sering digunakan untuk menjamin konvergensi.
 
-## Cara Menjalankan
+Perlu dibedakan antara:
+- **Galat antariterasi:** perubahan nilai solusi dari satu iterasi ke iterasi berikutnya.
+- **Residual:** (\|A\mathbf{x}-\mathbf b\|), ukuran seberapa baik solusi memenuhi SPL.
 
-* **File Notebook:** `Penyelesaian SPL dengan Metode Jacobi dan Gauss-Seidel.ipynb`
-* **Library:** `numpy`
-* Jalankan sel program di **Google Colab** atau **Jupyter Notebook** lokal.
+Keduanya memberikan informasi berbeda dan idealnya diperiksa bersama.
+
+## 6. Menjalankan Praktikum
+
+- **Notebook:** [Penyelesaian SPL — Jacobi dan Gauss-Seidel](./Penyelesaian%20SPL%20dengan%20Metode%20Jacobi%20dan%20Gauss-Seidel.ipynb)
+- **Library:** `numpy`
+- **Platform:** Google Colab atau Jupyter Notebook
+
+> **Eksperimen lanjutan:** ubah tebakan awal, toleransi, dan susunan persamaan. Catat iterasi, galat antariterasi, serta residual untuk membandingkan perilaku kedua metode.
