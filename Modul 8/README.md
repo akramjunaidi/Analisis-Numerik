@@ -1,56 +1,57 @@
-# Praktikum Analisis Numerik
+# Modul 8: Penyelesaian Persamaan Diferensial Biasa (Metode Euler & Runge-Kutta Orde 4)
 
-Kumpulan implementasi algoritma **Analisis Numerik** menggunakan bahasa pemrograman Python untuk menyelesaikan berbagai persoalan komputasi matematis—mulai dari pencarian akar persamaan non-linear, penyelesaian sistem persamaan linear, interpolasi, aproksimasi kurva, turunan dan integral numerik, hingga persamaan diferensial biasa.
-
----
-
-## Identitas Mahasiswa
-
-* **Nama:** Akram Junaidi
-* **NIM:** 250306033
-* **Program Studi:** Teknologi Informasi — Fakultas Dakwah dan Ilmu Komunikasi
-* **Institusi:** Universitas Islam Negeri (UIN) Mataram
-* **GitHub:** [@akramjunaidi](https://github.com/akramjunaidi)
+Implementasi dua metode numerik satu-langkah (*one-step methods*) untuk menyelesaikan masalah nilai awal Persamaan Diferensial Biasa (PDB):
+$$\frac{dy}{dx} = x + y - xy, \quad y(0,0) = 1,0$$
+pada titik $x_1 = 0,1$ dengan ukuran langkah $h = 0,1$ dibandingkan terhadap nilai acuan $y(0,1) \approx 1,104817$.
 
 ---
 
-## Daftar Modul & Struktur Repositori
+## Gambaran & Ilustrasi Konsep
 
-Setiap folder modul memuat file kode praktikum (`.ipynb`) beserta dokumentasi penjelasan alur, ilustrasi konsep, dan perbandingan hasil (`README.md`).
+Menyelesaikan persamaan diferensial $\frac{dy}{dx} = f(x, y)$ ibarat menebak posisi tujuan sebuah mobil di jalan berkelok jika kita hanya tahu **titik berangkat** dan **arah setir (kemiringan)** di setiap titik.
 
-| Modul | Topik Pembahasan | Metode yang Diimplementasikan | Direktori |
-| :---: | :--- | :--- | :---: |
-| **Modul 1** | Pencarian Akar Persamaan Non-Linear | Bisection, Newton-Raphson, Secant | [Lihat Modul 1](./Modul%201/) |
-| **Modul 2** | Penyelesaian SPL (Metode Langsung) | Eliminasi Gauss, Dekomposisi LU | [Lihat Modul 2](./Modul%202/) |
-| **Modul 3** | Penyelesaian SPL (Metode Iteratif) | Metode Jacobi, Metode Gauss-Seidel | [Lihat Modul 3](./Modul%203/) |
-| **Modul 4** | Interpolasi Polinomial | Interpolasi Polinomial Lagrange | [Lihat Modul 4](./Modul%204/) |
-| **Modul 5** | Aproksimasi & Pencocokan Kurva | Regresi Linear Kuadrat Terkecil (*Least Squares*) | [Lihat Modul 5](./Modul%205/) |
-| **Modul 6** | Turunan Numerik | Selisih Maju, Selisih Mundur, Selisih Tengah | [Lihat Modul 6](./Modul%206/) |
-| **Modul 7** | Integral Numerik | Aturan Trapesium Komposit (*Composite Trapezoidal*) | [Lihat Modul 7](./Modul%207/) |
-| **Modul 8** | Persamaan Diferensial Biasa (PDB) | Metode Euler, Metode Runge-Kutta Orde 4 (RK4) | [Lihat Modul 8](./Modul%208/) |
+```text
+  y(x)
+   ▲
+1.1048│                   ★ ◄── Solusi Eksak & RK4 (1.104817) - Mengikuti kelokan!
+1.1000│                 ● ◄──── Hasil Euler (1.100000) - Lurus mengikuti arah awal
+      │              . '
+1.0000│    ● ───────' ◄──────── Titik Awal (x0 = 0.0, y0 = 1.0)
+      └────┴──────────────┴──► x
+          0.0            0.1   (h = 0.1)
+```
 
----
-
-## Lingkungan & Pustaka yang Digunakan
-
-* **Bahasa:** Python 3.14+
-* **Platform:** Google Colab / Jupyter Notebook / VS Code
-* **Pustaka Utama:**
-  * `numpy` — Komputasi matriks, array vektorisasi, dan regresi polinomial
-  * `scipy` — Interpolasi polinomial Lagrange (`scipy.interpolate`)
-  * `math` — Fungsi trigonometri dan eksponensial standar
+1. **Metode Euler**
+   * **Analogi Sederhana:** Seperti menyetir mobil sambil menutup mata selama satu langkah penuh ($h = 0,1$) dan hanya mengandalkan arah setir saat pertama kali berangkat ($f(x_0, y_0)$). Karena jalanan sebenarnya melengkung, laju lurus tersebut sedikit meleset dari jalur asli.
+2. **Metode Runge-Kutta Orde 4 (RK4)**
+   * **Analogi Sederhana:** Seperti pengemudi yang mengecek arah belokan jalan sebanyak **empat kali** dalam satu langkah ($k_1$ di awal, $k_2$ & $k_3$ di tengah jalan, dan $k_4$ di ujung langkah), lalu menggabungkannya dengan bobot seimbang. Hasilnya, kendaraan mendarat tepat di atas jalur kurva sebenarnya dengan galat nyaris nol.
 
 ---
 
-## Cara Menjalankan di Lokal
+## Alur Kerja Kode
 
-1. **Clone repositori ini:**
-   ```bash
-   git clone [https://github.com/akramjunaidi/Analisis-Numerik.git](https://github.com/akramjunaidi/Analisis-Numerik.git)
-   cd Analisis-Numerik
-   ```
-2. **Instal pustaka yang dibutuhkan:**
-   ```bash
-   pip install numpy scipy notebook
-   ```
-3. **Buka notebook pada folder modul yang diinginkan** melalui Jupyter Notebook, VS Code, atau unggah langsung ke Google Colab.
+1. **Definisi Fungsi & Parameter Awal:** Mendefinisikan fungsi turunan `f(x, y) = x + y - x * y`, kondisi awal `x0 = 0.0`, `y0 = 1.0`, ukuran langkah `h = 0.1`, serta `nilai_acuan = 1.104817`.
+2. **Perhitungan Metode Euler:**
+   * Menghitung nilai baru secara langsung menggunakan rumus `y1 = y0 + h * f(x0, y0)`.
+3. **Perhitungan Metode Runge-Kutta Orde 4:**
+   * Menghitung empat gradien inkremen: `k1`, `k2`, `k3`, dan `k4`.
+   * Menggabungkan keempat gradien menggunakan rata-rata terbobot `y1 = y0 + 1/6 * (k1 + 2 * k2 + 2 * k3 + k4)`.
+4. **Evaluasi Galat Absolut:** Menghitung selisih mutlak `abs(nilai_acuan - y1)` dan mencetak hasil dalam format 6 digit desimal.
+
+---
+
+## Perbandingan Hasil & Tingkat Akurasi
+
+| Metode Numerik | Orde Akurasi | Evaluasi Kemiringan | Estimasi $y_1$ ($x=0,1$) | Nilai Acuan | Galat Absolut |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Metode Euler** | $O(h)$ | 1 titik ($f(x_0, y_0)$) | `1.100000` | `1.104817` | `0.004817` |
+| **Runge-Kutta Orde 4** | **$O(h^4)$** | 4 titik ($k_1, k_2, k_3, k_4$) | **`1.104817`** | `1.104817` | **`0.000000`** |
+
+> **Catatan Akurasi:** Dengan ukuran langkah $h = 0,1$ yang sama, Metode Runge-Kutta Orde 4 menghasilkan nilai `1.104817` yang berimpit sempurna dengan nilai acuan hingga 6 angka di belakang koma (galat `0.000000`), jauh lebih teliti dibandingkan Metode Euler yang memiliki galat `0.004817`.
+
+---
+
+## Cara Menjalankan
+
+* **Library:** Python standar (tanpa library eksternal)
+* Simpan atau jalankan kode di **Google Colab** atau **Jupyter Notebook** lokal.
