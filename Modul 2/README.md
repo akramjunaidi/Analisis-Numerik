@@ -1,58 +1,98 @@
-# Modul 2: Penyelesaian SPL — Eliminasi Gauss & Dekomposisi LU
+# Modul 2 — Penyelesaian SPL: Eliminasi Gauss dan Dekomposisi LU
 
-Implementasi dua metode langsung (*direct methods*) untuk menyelesaikan Sistem Persamaan Linear (SPL) $Ax = b$ berukuran $3 \times 3$:
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Linear%20Systems-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Methods-Gaussian%20Elimination%20%7C%20LU-16A085?style=flat-square">
+</p>
 
-$$A = \begin{bmatrix} 3.0 & 1.0 & -4.0 \\ -2.0 & 3.0 & 1.0 \\ 2.0 & 0.0 & 5.0 \end{bmatrix}, \quad b = \begin{bmatrix} 7.0 \\ -5.0 \\ 10.0 \end{bmatrix}$$
+## 1. Konteks Permasalahan
 
----
+Sistem Persamaan Linear (SPL) dapat ditulis dalam bentuk matriks:
 
-## Gambaran & Ilustrasi Konsep
+[
+A\mathbf{x}=\mathbf{b}
+]
 
-Metode langsung bekerja seperti merapikan susunan balok angka yang rumit menjadi bentuk segitiga agar nilai variabel $x_1, x_2, x_3$ bisa dibongkar satu per satu dengan pasti.
+Modul ini menyelesaikan SPL berukuran (3\times3) dengan:
 
-```text
-  Matriks Awal (Ab)         Eliminasi Maju (Segitiga Atas)      Substitusi Mundur
- ┌               ┐          ┌                     ┐
- │  3   1  -4 | 7 │          │  3    1     -4   | 7 │  ──► Hitung x1 (Terakhir)
- │ -2   3   1 |-5 │   ───►   │  0  3.67  -1.67 |-0.3│  ──► Hitung x2 (Kedua)
- │  2   0   5 |10 │          │  0    0    7.36 |5.27│  ──► Hitung x3 (Pertama!)
- └               ┘          └                     ┘
+[
+A=\begin{bmatrix}3&1&-4\\-2&3&1\\2&0&5\end{bmatrix},
+\qquad
+\mathbf b=\begin{bmatrix}7\\-5\\10\end{bmatrix}
+]
+
+Dua pendekatan yang dikaji adalah eliminasi Gauss dan faktorisasi LU.
+
+## 2. Tujuan Pembelajaran
+
+- Mengubah SPL ke representasi matriks augmented.
+- Memahami operasi baris elementer dan pivot.
+- Melakukan eliminasi maju serta substitusi mundur.
+- Memahami faktorisasi (A=LU) dan manfaatnya untuk beberapa vektor ruas kanan.
+
+## 3. Konsep dan Alur Algoritma
+
+### Eliminasi Gauss
+
+Eliminasi Gauss mengubah matriks augmented menjadi bentuk eselon baris, kemudian memperoleh variabel melalui substitusi mundur.
+
+### Dekomposisi LU
+
+Matriks koefisien difaktorkan menjadi matriks segitiga bawah (L) dan segitiga atas (U):
+
+[
+A=LU
+]
+
+Selanjutnya diselesaikan dua SPL:
+
+[
+L\mathbf y=\mathbf b,\qquad U\mathbf x=\mathbf y
+]
+
+```mermaid
+flowchart TD
+ A["Matriks A dan vektor b"] --> B{"Pilih pendekatan"}
+ B --> C["Eliminasi Gauss"]
+ B --> D["Faktorisasi A = LU"]
+ C --> E["Eliminasi maju"]
+ E --> F["Substitusi mundur"]
+ D --> G["Selesaikan Ly = b"]
+ G --> H["Selesaikan Ux = y"]
+ F --> I["Solusi x"]
+ H --> I
+ I --> J["Verifikasi residual ||Ax-b||"]
 ```
 
-1. **Eliminasi Gauss**
-   * **Analogi Sederhana:** Seperti menyusun anak tangga segitiga dari atas ke bawah. Baris pertama dipakai sebagai pijakan (*pivot*) untuk meng-nol-kan angka di bawahnya. Setelah terbentuk segitiga atas, kita tinggal menghitung nilai variabel mulai dari anak tangga paling bawah ($x_3$) naik ke atas hingga $x_1$.
-2. **Dekomposisi LU**
-   * **Analogi Sederhana:** Seperti memecah satu gembok matriks $A$ menjadi dua kunci terpisah: Matriks Segitiga Bawah ($L$) dan Matriks Segitiga Atas ($U$), sehingga $A = L \cdot U$. Kelebihannya, jika nilai target $b$ diganti berkali-kali, kita tidak perlu mengulang proses eliminasi matriks $A$ dari nol—cukup menyelesaikan $Ly = b$ lalu $Ux = y$.
+## 4. Hasil Komputasi
 
----
+| Variabel | Nilai desimal | Bentuk pecahan |
+|:--:|--:|--:|
+| (x_1) | 3.2099 | (260/81) |
+| (x_2) | 0.2346 | (19/81) |
+| (x_3) | 0.7160 | (58/81) |
 
-## Alur Kerja Kode
+Kedua metode pada notebook menghasilkan solusi yang sama. Kesamaan solusi merupakan pemeriksaan awal; validasi yang lebih kuat dilakukan dengan menghitung residual:
 
-1. **Eliminasi Gauss (`eliminasi_gauss`):**
-   * Menggabungkan matriks $A$ dan vektor kolom $b$ menggunakan `np.hstack([A, b.reshape(-1, 1)])`.
-   * Mengecek keamanan pembagi dengan `abs(pivot) < 1e-12` untuk mencegah *division by zero*.
-   * Melakukan operasi baris elementer (*forward elimination*) dan menghitung solusi akhir dari bawah ke atas (*backward substitution*) memakai `np.dot`.
-2. **Dekomposisi LU (`lu_decomposition`):**
-   * Menginisialisasi diagonal utama matriks $L$ bernilai `1.0` (`L[i, i] = 1.0`).
-   * Mengisi elemen matriks $U$ dan pengali matriks $L$ menggunakan skema Doolittle.
-   * Menyelesaikan dua tahap substitusi: substitusi maju untuk mendapatkan vektor $y$, diikuti substitusi mundur untuk mendapatkan solusi $x$.
+[
+\mathbf r=A\mathbf x-\mathbf b
+]
 
----
+Solusi yang baik memiliki residual mendekati nol, dengan mempertimbangkan presisi komputasi.
 
-## Hasil Solusi Akhir
+## 5. Perbandingan Metode
 
-Kedua metode menghasilkan solusi eksak yang identik:
+| Aspek | Eliminasi Gauss | Dekomposisi LU |
+|---|---|---|
+| Strategi | Eliminasi langsung pada matriks augmented | Faktorisasi matriks koefisien |
+| Tahap akhir | Substitusi mundur | Substitusi maju dan mundur |
+| Penggunaan ulang | Eliminasi diulang untuk sistem baru | Faktorisasi dapat digunakan ulang jika (A) tetap |
+| Perhatian numerik | Pivot kecil dapat memperbesar galat | Perlu memperhatikan pivot dan kestabilan faktorisasi |
 
-| Variabel | Nilai Desimal (4 Digit) | Bentuk Pecahan Eksak |
-| :---: | :---: | :---: |
-| **$x_1$** | `3.2099` | $260 / 81$ |
-| **$x_2$** | `0.2346` | $19 / 81$ |
-| **$x_3$** | `0.7160` | $58 / 81$ |
+## 6. Menjalankan Praktikum
 
----
+- **Notebook:** [Penyelesaian SPL — Eliminasi Gauss dan LU](./Penyelesaian%20SPL%20dengan%20Metode%20Eliminasi%20Gauss%20dan%20Dekomposisi%20LU.ipynb)
+- **Library:** `numpy`
+- **Platform:** Google Colab atau Jupyter Notebook
 
-## Cara Menjalankan
-
-* **File Notebook:** `Penyelesaian SPL dengan Metode Eliminasi Gauss dan Dekomposisi LU.ipynb`
-* **Library:** `numpy`
-* Jalankan sel program di **Google Colab** atau **Jupyter Notebook** lokal.
+> **Eksperimen lanjutan:** ubah elemen matriks (A), amati pengaruh pivot, lalu hitung residual solusi. Uji juga sistem dengan beberapa vektor (mathbf b) untuk melihat efisiensi penggunaan ulang faktorisasi LU.
