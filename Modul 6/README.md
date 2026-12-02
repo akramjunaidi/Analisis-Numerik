@@ -1,57 +1,74 @@
-# Modul 6: Turunan Numerik (Metode Selisih Hingga)
+# Modul 6 — Turunan Numerik dengan Metode Selisih Hingga
 
-Implementasi pendekatan **Selisih Hingga (*Finite Difference*)** untuk menghitung turunan pertama fungsi:
-$$f(x) = 2x \cos(2x)$$
-pada titik $x = 2,0$ dengan ukuran langkah $h = 0,1$, serta membandingkan tingkat akurasinya terhadap solusi analitik $f'(2,0) = 4,747133$[cite: 6, 7].
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Numerical%20Differentiation-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Methods-Forward%20%7C%20Backward%20%7C%20Central-16A085?style=flat-square">
+</p>
 
----
+## 1. Konteks Permasalahan
 
-## Gambaran & Ilustrasi Konsep
+Turunan numerik memperkirakan laju perubahan fungsi menggunakan nilai fungsi pada titik-titik diskrit. Modul ini mengkaji:
 
-Turunan pertama adalah kemiringan garis singgung tepat di titik tempat kita berpijak ($x = 2,0$)[cite: 7]. Karena komputer menghitung berdasarkan titik-titik diskrit berjarak $h$, ada tiga cara mengintip kemiringan tersebut:
+[
+f(x)=2x\cos(2x)
+]
+
+pada (x=2.0), dengan ukuran langkah (h=0.1). Hasil pendekatan dibandingkan dengan nilai turunan analitik yang dicantumkan dalam eksperimen, yaitu sekitar 4.747133.
+
+## 2. Tujuan Pembelajaran
+
+- Memahami turunan sebagai laju perubahan sesaat.
+- Menerapkan selisih maju, mundur, dan tengah.
+- Membandingkan orde galat truncation.
+- Menganalisis pengaruh ukuran langkah terhadap hasil numerik.
+
+## 3. Rumus Selisih Hingga
+
+| Pendekatan | Rumus | Orde galat truncation |
+|---|---|---|
+| Maju | (f'(x)\approx\frac{f(x+h)-f(x)}{h}) | (O(h)) |
+| Mundur | (f'(x)\approx\frac{f(x)-f(x-h)}{h}) | (O(h)) |
+| Tengah | (f'(x)\approx\frac{f(x+h)-f(x-h)}{2h}) | (O(h^2)) |
+
+Selisih tengah menggunakan informasi di kedua sisi titik evaluasi sehingga secara umum memiliki galat truncation lebih kecil untuk fungsi yang cukup mulus.
+
+## 4. Ilustrasi Titik Evaluasi
 
 ```text
-  Beda Mundur          Titik Pijak          Beda Maju
-  (x - h = 1.9)        (x = 2.0)            (x + h = 2.1)
-       ●◄────── h ──────►●◄────── h ──────►●
-       │                 │                 │
-       └─ Beda Mundur ───┘                 │
-                         └─ Beda Maju ─────┘
-       └────────── Beda Tengah (2h) ───────┘  ◄── Paling seimbang & akurat!
+x-h                 x                  x+h
+ ●------------------●------------------●
+1.9                2.0                2.1
+      backward             forward
+ ●<------------------------------------>●
+             central difference
 ```
 
-* **Analogi Sederhana:** Bayangkan kamu berdiri di tengah jalan menanjak ($x = 2,0$) dan ingin mengukur seberapa curam tanjakan tepat di bawah kakimu:
-  * **Selisih Maju:** Kamu hanya melirik satu langkah ke depan ($x + h$)[cite: 7].
-  * **Selisih Mundur:** Kamu hanya menengok satu langkah ke belakang ($x - h$)[cite: 7].
-  * **Selisih Tengah:** Kamu melihat satu langkah ke belakang **dan** satu langkah ke depan secara seimbang[cite: 7]. Karena kesalahan dari sisi depan dan belakang saling meniadakan, kemiringan di titik pijakmu terukur jauh lebih akurat[cite: 7]!
+```mermaid
+flowchart TD
+ A["Tentukan f(x), x, dan h"] --> B["Evaluasi f(x-h), f(x), f(x+h)"]
+ B --> C["Hitung selisih maju"]
+ B --> D["Hitung selisih mundur"]
+ B --> E["Hitung selisih tengah"]
+ C --> F["Bandingkan dengan turunan acuan"]
+ D --> F
+ E --> F
+ F --> G["Analisis galat"]
+```
 
----
+## 5. Hasil Perbandingan
 
-## Alur Kerja Kode
+| Metode | Hasil numerik | Nilai acuan | Galat absolut |
+|---|---:|---:|---:|
+| Selisih maju | 5.554790 | 4.747133 | 0.807657 |
+| Selisih mundur | 3.911028 | 4.747133 | 0.836105 |
+| Selisih tengah | **4.732909** | 4.747133 | **0.014224** |
 
-1. **Definisi Fungsi & Parameter:** Mendefinisikan $f(x) = 2x \cos(2x)$ dengan `math.cos`, titik `x = 2.0`, langkah `h = 0.1`, dan nilai eksak `x_analitik = 4.747133`[cite: 6].
-2. **Perhitungan Tiga Pendekatan:**
-   * **Selisih Maju:** `(f(x + h) - f(x)) / h`[cite: 6]
-   * **Selisih Mundur:** `(f(x) - f(x - h)) / h`[cite: 6]
-   * **Selisih Tengah:** `(f(x + h) - f(x - h)) / (2 * h)`[cite: 6]
-3. **Evaluasi Galat Absolut:** Menghitung selisih mutlak `abs(x_analitik - hasil)` untuk masing-masing metode[cite: 6].
+Berdasarkan eksperimen dengan (h=0.1), selisih tengah memberikan galat paling kecil. Perlu diingat bahwa selain galat truncation, perhitungan numerik juga dapat dipengaruhi galat pembulatan, khususnya ketika (h) dipilih terlalu kecil.
 
----
+## 6. Menjalankan Praktikum
 
-## Perbandingan Hasil & Tingkat Akurasi
+- **Notebook:** [Turunan Integral.ipynb](./Turunan%20Integral.ipynb)
+- **Library:** Python standar, modul `math`
+- **Platform:** Google Colab atau Jupyter Notebook
 
-| Metode Pendekatan | Orde Galat | Hasil Numerik | Nilai Analitik | Galat Absolut |
-| :--- | :---: | :---: | :---: | :---: |
-| **Selisih Maju (*Forward*)** | $O(h)$ | `5.554790`[cite: 6] | `4.747133`[cite: 6] | `0.807657`[cite: 6] |
-| **Selisih Mundur (*Backward*)** | $O(h)$ | `3.911028`[cite: 6] | `4.747133`[cite: 6] | `0.836105`[cite: 6] |
-| **Selisih Tengah (*Central*)** | **$O(h^2)$** | **`4.732909`**[cite: 6] | `4.747133`[cite: 6] | **`0.014224`**[cite: 6] |
-
-> **Catatan Akurasi:** Selisih Tengah jauh lebih presisi (galat hanya `0.014224`) dibandingkan Selisih Maju dan Mundur karena memiliki akurasi orde kedua $O(h^2)$[cite: 6, 7].
-
----
-
-## Cara Menjalankan
-
-* **File Notebook:** `Turunan Integral.ipynb` *(berisi kode Metode Turunan Numerik)*[cite: 6, 12]
-* **Library:** Modul bawaan Python (`math`)[cite: 6]
-* Jalankan sel kode di **Google Colab** atau **Jupyter Notebook** lokal.
+> **Eksperimen lanjutan:** variasikan (h) dari (10^{-1}) hingga (10^{-6}), lalu buat grafik galat terhadap ukuran langkah. Amati bahwa mengecilkan (h) tidak selalu memperbaiki hasil karena galat pembulatan dapat meningkat.
