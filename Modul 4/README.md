@@ -1,53 +1,86 @@
-# Modul 4: Interpolasi Polinomial Lagrange
+# Modul 4 — Interpolasi Polinomial Lagrange
 
-Implementasi metode **Interpolasi Polinomial Lagrange** pada studi kasus **Estimasi Throughput Jaringan** berdasarkan tingkat utilisasi *bandwidth*[cite: 2, 5].
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Polynomial%20Interpolation-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Method-Lagrange-16A085?style=flat-square">
+</p>
 
----
+## 1. Konteks Permasalahan
 
-## Gambaran & Ilustrasi Konsep
+Interpolasi digunakan untuk memperkirakan nilai fungsi di antara titik-titik data yang telah diketahui. Studi kasus pada notebook mengestimasi throughput jaringan berdasarkan utilisasi bandwidth.
 
-Interpolasi ibarat permainan menghubungkan titik-titik bintang dengan satu garis lengkung mulus[cite: 5]. Aturan utamanya: **kurva polinomial yang terbentuk wajib melewati setiap titik sampel yang diketahui secara presisi tanpa meleset sedikit pun**, sehingga kita bisa menebak nilai di celah yang kosong[cite: 5].
+Data pengamatan:
 
-```text
-  Throughput (Mbps)
-   ▲
-95 │                                        ● (80%, 95 Mbps)
-87.22│                          ★ ◄── Estimasi saat Bandwidth 60%
-80 │                    ● (50%, 80 Mbps)
-   │               . '
-45 │    ● (20%, 45 Mbps)
-   └────┴───────────────┴───────┴───────────┴──► Utilisasi Bandwidth (%)
-       20%             50%     60%         80%
+| Utilisasi bandwidth, (x) (%) | Throughput, (y) (Mbps) |
+|---:|---:|
+| 20 | 45 |
+| 50 | 80 |
+| 80 | 95 |
+
+Target estimasi adalah throughput pada utilisasi bandwidth 60%.
+
+## 2. Tujuan Pembelajaran
+
+- Memahami perbedaan interpolasi dan ekstrapolasi.
+- Menyusun polinomial melalui sejumlah titik data.
+- Menggunakan basis polinomial Lagrange.
+- Menafsirkan hasil estimasi dan keterbatasan model.
+
+## 3. Landasan Teori
+
+Untuk (n+1) titik data berbeda ((x_i,y_i)), polinomial Lagrange dituliskan:
+
+[
+P_n(x)=\sum_{i=0}^{n}y_iL_i(x)
+]
+
+dengan basis:
+
+[
+L_i(x)=\prod_{\substack{j=0\\j\ne i}}^{n}
+\frac{x-x_j}{x_i-x_j}
+]
+
+Setiap basis memenuhi (L_i(x_j)=1) ketika (i=j), dan 0 untuk titik lainnya. Akibatnya, polinomial melewati seluruh titik sampel.
+
+## 4. Visualisasi Konseptual
+
+```mermaid
+flowchart LR
+ A["Titik data terukur"] --> B["Bangun basis Lagrange"]
+ B --> C["Gabungkan menjadi P(x)"]
+ C --> D["Evaluasi pada x = 60%"]
+ D --> E["Estimasi throughput"]
 ```
 
-* **Analogi Sederhana:** Misalkan kita baru mencatat kecepatan internet kantor saat beban jaringan berada di angka 20%, 50%, dan 80%[cite: 2, 5]. Tanpa harus melakukan pengukuran ulang secara langsung, Interpolasi Lagrange membangun jembatan kurva di antara ketiga titik tersebut untuk memperkirakan kecepatan jaringan tepat saat beban menyentuh 60%[cite: 2, 5].
+Gambaran posisi data dan titik target:
 
----
+```text
+Throughput (Mbps)
+ 95 |                              ● (80, 95)
+ 90 |                       ★ (60, 87.22)
+ 80 |              ● (50, 80)
+ 60 |
+ 45 | ● (20, 45)
+    +--------------------------------------> Utilisasi (%)
+      20          50   60              80
+```
 
-## Alur Kerja Kode
-
-1. **Input Data Sampel:** Menyimpan tiga pasangan titik pengamatan ke dalam array NumPy bertipe `float`:
-   * `x = [20.0, 50.0, 80.0]` (Utilisasi *bandwidth* dalam %)[cite: 2]
-   * `y = [45.0, 80.0, 95.0]` (*Throughput* dalam Mbps)[cite: 2]
-2. **Pembentukan Polinomial:** Memanggil fungsi `lagrange(x, y)` dari `scipy.interpolate` untuk menyusun persamaan polinomial berderajat 2 secara otomatis[cite: 2].
-3. **Evaluasi Titik Target:** Memasukkan nilai `x_target = 60` ke dalam fungsi `poly_lagrange(60)` untuk mendapatkan nilai prediksi `y_pred`[cite: 2].
-
----
-
-## Hasil Estimasi Studi Kasus
+## 5. Hasil Estimasi
 
 | Parameter | Nilai |
-| :--- | :--- |
-| **Titik Sampel 1** | Utilisasi $20\%$ $\rightarrow$ $45,00\text{ Mbps}$[cite: 2, 5] |
-| **Titik Sampel 2** | Utilisasi $50\%$ $\rightarrow$ $80,00\text{ Mbps}$[cite: 2, 5] |
-| **Titik Sampel 3** | Utilisasi $80\%$ $\rightarrow$ $95,00\text{ Mbps}$[cite: 2, 5] |
-| **Target Prediksi ($x$)** | Utilisasi **$60\%$**[cite: 2, 5] |
-| **Hasil Estimasi ($y$)** | **`87.22 Mbps`**[cite: 2, 5] |
+|---|---:|
+| Data sampel | (20,45), (50,80), (80,95) |
+| Derajat polinomial | 2 |
+| Target utilisasi | 60% |
+| Estimasi throughput | **87.22 Mbps** |
 
----
+Nilai ini merupakan interpolasi karena target 60% berada di dalam rentang data 20%–80%. Estimasi tidak otomatis menjamin perilaku jaringan nyata; validitasnya bergantung pada kualitas data dan kesesuaian model.
 
-## Cara Menjalankan
+## 6. Menjalankan Praktikum
 
-* **File Notebook:** `Interpolasi.ipynb`[cite: 2]
-* **Library:** `numpy`, `scipy`
-* Jalankan sel kode di **Google Colab** atau **Jupyter Notebook** lokal.
+- **Notebook:** [Interpolasi.ipynb](./Interpolasi.ipynb)
+- **Library:** `numpy`, `scipy`
+- **Platform:** Google Colab atau Jupyter Notebook
+
+> **Eksperimen lanjutan:** tambahkan titik pengamatan, bandingkan polinomial berderajat berbeda, dan diskusikan risiko osilasi pada interpolasi polinomial berderajat tinggi.
