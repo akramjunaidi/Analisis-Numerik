@@ -1,51 +1,77 @@
-# Modul 5: Aproksimasi Kuadrat Terkecil (Least Squares)
+# Modul 5 — Aproksimasi Kuadrat Terkecil (Least Squares)
 
-Implementasi metode **Regresi Linear Kuadrat Terkecil (*Least Squares*)** pada studi kasus **Hubungan Ukuran File Model AI (IndoBERT) terhadap Tingkat Akurasi Validasi**[cite: 3, 4].
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Data%20Approximation-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Method-Least%20Squares-16A085?style=flat-square">
+</p>
 
----
+## 1. Konteks Permasalahan
 
-## Gambaran & Ilustrasi Konsep
+Aproksimasi digunakan untuk membangun model yang mewakili kecenderungan data, khususnya ketika titik-titik pengamatan tidak harus dilewati secara tepat. Notebook menggunakan studi kasus hubungan ukuran file model AI (IndoBERT) dengan akurasi validasi.
 
-Berbeda dengan interpolasi yang memaksa garis kurva berbelok-belok menyentuh semua titik, metode aproksimasi sadar bahwa data eksperimen dunia nyata sering mengandung variasi acak (*noise*)[cite: 4].
+| Ukuran model (MB) | Akurasi (%) |
+|---:|---:|
+| 10 | 82 |
+| 20 | 85 |
+| 30 | 88 |
+| 40 | 92 |
 
-```text
-  Akurasi (%)
-   ▲
-92 │                                  ● (40 MB, 92%)
-88 │                        ● ── / ── (30 MB, 88%)
-86.75│                   ★ ◄── Prediksi saat 25 MB (y = 0.33x + 78.50)
-85 │              ● ── / ── (20 MB, 85%)
-82 │    ● ────── / ──────── (10 MB, 82%)
-   └────┴─────────┴────┴────┴─────────┴──► Ukuran File Model (MB)
-       10        20   25   30        40
+Model digunakan untuk mengestimasi akurasi pada ukuran file 25 MB.
+
+## 2. Tujuan Pembelajaran
+
+- Memahami perbedaan interpolasi dan aproksimasi.
+- Menentukan model garis terbaik berdasarkan kuadrat residual.
+- Menginterpretasikan koefisien regresi linear.
+- Menggunakan model untuk estimasi di dalam rentang data.
+
+## 3. Landasan Teori
+
+Model linear:
+
+[
+\hat y=ax+b
+]
+
+Metode kuadrat terkecil memilih parameter (a) dan (b) agar jumlah kuadrat residual minimum:
+
+[
+S(a,b)=\sum_{i=1}^{n}(y_i-(ax_i+b))^2
+]
+
+Residual adalah selisih antara nilai aktual dan nilai prediksi model. Kuadrat digunakan agar residual positif dan negatif tidak saling menghapus serta memberi penalti lebih besar pada selisih yang besar.
+
+## 4. Alur Analisis
+
+```mermaid
+flowchart TD
+ A["Masukkan data x dan y"] --> B["Tentukan model linear"]
+ B --> C["Estimasi koefisien a dan b"]
+ C --> D["Hitung prediksi dan residual"]
+ D --> E["Evaluasi kecocokan model"]
+ E --> F["Prediksi pada x = 25 MB"]
 ```
 
-* **Analogi Sederhana:** Bayangkan kamu menaruh penggaris lurus di tengah-tengah sebaran titik data di atas kertas, lalu menggeser kemiringannya sampai jarak selisih total antara garis penggaris dengan seluruh titik menjadi sekecil mungkin[cite: 4]. Garis lurus itulah model *best-fit* $y = ax + b$ yang menangkap tren utama data[cite: 3, 4].
+## 5. Hasil Aproksimasi
 
----
+| Komponen | Hasil |
+|---|---:|
+| Data ukuran file | 10, 20, 30, 40 MB |
+| Data akurasi | 82%, 85%, 88%, 92% |
+| Persamaan best-fit | (y=0.33x+78.50) |
+| Target ukuran file | 25 MB |
+| Estimasi akurasi | **86.75%** |
 
-## Alur Kerja Kode
+Persamaan dan estimasi di atas mengikuti ringkasan eksperimen pada README awal. Untuk evaluasi ilmiah yang lebih lengkap, notebook dapat dilengkapi dengan nilai residual tiap titik, (R^2), serta grafik sebar dan garis regresi.
 
-1. **Input Data Eksperimen:** Menyimpan 4 hasil pengujian ukuran model (`x` dalam MB) dan akurasi validasi (`y` dalam %) menggunakan array `numpy`[cite: 3, 4].
-2. **Pencocokan Garis (*Curve Fitting*):** Menggunakan fungsi `np.polyfit(x, y, 1)` untuk mencari koefisien polinomial derajat 1 (garis lurus), menghasilkan kemiringan `a` dan titik potong `b`[cite: 3, 4].
-3. **Prediksi Kompresi Model:** Menghitung estimasi akurasi saat model dikompresi menjadi `x_target = 25.0` MB dengan rumus linear `y_pred = a * x_target + b`[cite: 3, 4].
+## 6. Interpretasi
 
----
+Interpolasi berupaya melewati setiap titik data, sedangkan least squares mencari model yang secara keseluruhan paling sesuai. Prediksi 25 MB berada di dalam rentang ukuran sampel 10–40 MB sehingga termasuk interpolasi model. Hubungan linear yang diperoleh tidak boleh langsung dianggap sebagai hubungan sebab-akibat.
 
-## Hasil Aproksimasi Studi Kasus
+## 7. Menjalankan Praktikum
 
-| Komponen | Hasil Komputasi |
-| :--- | :--- |
-| **Data Ukuran File ($x$)** | `[10.0, 20.0, 30.0, 40.0]` MB[cite: 3] |
-| **Data Akurasi Aktual ($y$)** | `[82.0, 85.0, 88.0, 92.0]` %[cite: 3] |
-| **Persamaan Garis Best-Fit** | **`y = 0.33x + 78.50`**[cite: 3] |
-| **Target Kompresi ($x$)** | `25.0 MB`[cite: 3] |
-| **Estimasi Akurasi ($y$)** | **`86.75 %`**[cite: 3] |
+- **Notebook:** [Aproksimasi.ipynb](./Aproksimasi.ipynb)
+- **Library:** `numpy`
+- **Platform:** Google Colab atau Jupyter Notebook
 
----
-
-## Cara Menjalankan
-
-* **File Notebook:** `Aproksimasi.ipynb`[cite: 3]
-* **Library:** `numpy`
-* Jalankan sel kode di **Google Colab** atau **Jupyter Notebook** lokal.
+> **Eksperimen lanjutan:** hitung residual, bandingkan model linear dengan polinomial derajat dua, lalu diskusikan risiko overfitting pada jumlah data yang sedikit.
