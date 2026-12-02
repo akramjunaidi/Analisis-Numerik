@@ -1,57 +1,84 @@
-# Modul 8: Penyelesaian Persamaan Diferensial Biasa (Metode Euler & Runge-Kutta Orde 4)
+# Modul 8 — Penyelesaian Persamaan Diferensial Biasa
 
-Implementasi dua metode numerik satu-langkah (*one-step methods*) untuk menyelesaikan masalah nilai awal Persamaan Diferensial Biasa (PDB):
-$$\frac{dy}{dx} = x + y - xy, \quad y(0,0) = 1,0$$
-pada titik $x_1 = 0,1$ dengan ukuran langkah $h = 0,1$ dibandingkan terhadap nilai acuan $y(0,1) \approx 1,104817$.
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Ordinary%20Differential%20Equations-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Methods-Euler%20%7C%20RK4-16A085?style=flat-square">
+</p>
 
----
+## 1. Konteks Permasalahan
 
-## Gambaran & Ilustrasi Konsep
+Persamaan diferensial biasa (PDB) menggambarkan hubungan suatu fungsi dengan turunannya. Masalah nilai awal yang digunakan:
 
-Menyelesaikan persamaan diferensial $\frac{dy}{dx} = f(x, y)$ ibarat menebak posisi tujuan sebuah mobil di jalan berkelok jika kita hanya tahu **titik berangkat** dan **arah setir (kemiringan)** di setiap titik.
+[
+\frac{dy}{dx}=f(x,y)=x+y-xy,\qquad y(0)=1
+]
 
-```text
-  y(x)
-   ▲
-1.1048│                   ★ ◄── Solusi Eksak & RK4 (1.104817) - Mengikuti kelokan!
-1.1000│                 ● ◄──── Hasil Euler (1.100000) - Lurus mengikuti arah awal
-      │              . '
-1.0000│    ● ───────' ◄──────── Titik Awal (x0 = 0.0, y0 = 1.0)
-      └────┴──────────────┴──► x
-          0.0            0.1   (h = 0.1)
+Notebook mengevaluasi solusi pada (x_1=0.1), dengan ukuran langkah (h=0.1), lalu membandingkan metode Euler dan Runge–Kutta orde 4 (RK4).
+
+## 2. Tujuan Pembelajaran
+
+- Mengenali bentuk masalah nilai awal.
+- Mengimplementasikan metode Euler.
+- Menghitung empat kemiringan pada metode RK4.
+- Membandingkan akurasi berdasarkan galat terhadap nilai acuan.
+
+## 3. Landasan Metode
+
+### Metode Euler
+
+[
+y_{n+1}=y_n+h f(x_n,y_n)
+]
+
+Euler menggunakan kemiringan pada awal interval untuk memperkirakan nilai berikutnya. Galat globalnya berorde (O(h)).
+
+### Runge–Kutta Orde 4
+
+[
+\begin{aligned}
+k_1&=f(x_n,y_n)\\
+k_2&=f(x_n+h/2,y_n+hk_1/2)\\
+k_3&=f(x_n+h/2,y_n+hk_2/2)\\
+k_4&=f(x_n+h,y_n+hk_3)
+\end{aligned}
+]
+
+[
+y_{n+1}=y_n+\frac{h}{6}(k_1+2k_2+2k_3+k_4)
+]
+
+RK4 menggabungkan empat estimasi kemiringan berbobot dan memiliki galat global (O(h^4)) pada kondisi regularitas yang sesuai.
+
+## 4. Alur Komputasi
+
+```mermaid
+flowchart TD
+ A["Masukkan f(x,y), x0, y0, h"] --> B{"Pilih metode"}
+ B --> C["Euler: satu evaluasi kemiringan"]
+ B --> D["RK4: hitung k1, k2, k3, k4"]
+ C --> E["Hitung y berikutnya"]
+ D --> E
+ E --> F["Bandingkan dengan nilai acuan"]
+ F --> G["Hitung galat dan interpretasikan"]
 ```
 
-1. **Metode Euler**
-   * **Analogi Sederhana:** Seperti menyetir mobil sambil menutup mata selama satu langkah penuh ($h = 0,1$) dan hanya mengandalkan arah setir saat pertama kali berangkat ($f(x_0, y_0)$). Karena jalanan sebenarnya melengkung, laju lurus tersebut sedikit meleset dari jalur asli.
-2. **Metode Runge-Kutta Orde 4 (RK4)**
-   * **Analogi Sederhana:** Seperti pengemudi yang mengecek arah belokan jalan sebanyak **empat kali** dalam satu langkah ($k_1$ di awal, $k_2$ & $k_3$ di tengah jalan, dan $k_4$ di ujung langkah), lalu menggabungkannya dengan bobot seimbang. Hasilnya, kendaraan mendarat tepat di atas jalur kurva sebenarnya dengan galat nyaris nol.
+## 5. Hasil Perbandingan
 
----
+| Metode | Orde galat global | Estimasi (y(0.1)) | Nilai acuan | Galat absolut |
+|---|---:|---:|---:|---:|
+| Euler | (O(h)) | 1.100000 | 1.104817 | 0.004817 |
+| RK4 | (O(h^4)) | **1.104817** | 1.104817 | **0.000000** |
 
-## Alur Kerja Kode
+Nilai acuan pada tabel ditampilkan hingga enam angka desimal. Galat yang tercetak 0.000000 berarti perbedaan tidak terlihat pada presisi tampilan tersebut, bukan bukti bahwa galat matematis tepat nol.
 
-1. **Definisi Fungsi & Parameter Awal:** Mendefinisikan fungsi turunan `f(x, y) = x + y - x * y`, kondisi awal `x0 = 0.0`, `y0 = 1.0`, ukuran langkah `h = 0.1`, serta `nilai_acuan = 1.104817`.
-2. **Perhitungan Metode Euler:**
-   * Menghitung nilai baru secara langsung menggunakan rumus `y1 = y0 + h * f(x0, y0)`.
-3. **Perhitungan Metode Runge-Kutta Orde 4:**
-   * Menghitung empat gradien inkremen: `k1`, `k2`, `k3`, dan `k4`.
-   * Menggabungkan keempat gradien menggunakan rata-rata terbobot `y1 = y0 + 1/6 * (k1 + 2 * k2 + 2 * k3 + k4)`.
-4. **Evaluasi Galat Absolut:** Menghitung selisih mutlak `abs(nilai_acuan - y1)` dan mencetak hasil dalam format 6 digit desimal.
+## 6. Interpretasi
 
----
+Dengan ukuran langkah yang sama, RK4 menghasilkan estimasi yang lebih dekat dengan nilai acuan pada eksperimen ini. Akurasi lebih tinggi dibayar dengan lebih banyak evaluasi fungsi per langkah: satu evaluasi pada Euler dan empat evaluasi pada RK4.
 
-## Perbandingan Hasil & Tingkat Akurasi
+## 7. Menjalankan Praktikum
 
-| Metode Numerik | Orde Akurasi | Evaluasi Kemiringan | Estimasi $y_1$ ($x=0,1$) | Nilai Acuan | Galat Absolut |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Metode Euler** | $O(h)$ | 1 titik ($f(x_0, y_0)$) | `1.100000` | `1.104817` | `0.004817` |
-| **Runge-Kutta Orde 4** | **$O(h^4)$** | 4 titik ($k_1, k_2, k_3, k_4$) | **`1.104817`** | `1.104817` | **`0.000000`** |
+- **Notebook:** [Penyelesaian Persamaan Diferensial Biasa.ipynb](./Penyelesaian%20Persamaan%20Diferensial%20Biasa.ipynb)
+- **Library:** Python standar
+- **Platform:** Google Colab atau Jupyter Notebook
 
-> **Catatan Akurasi:** Dengan ukuran langkah $h = 0,1$ yang sama, Metode Runge-Kutta Orde 4 menghasilkan nilai `1.104817` yang berimpit sempurna dengan nilai acuan hingga 6 angka di belakang koma (galat `0.000000`), jauh lebih teliti dibandingkan Metode Euler yang memiliki galat `0.004817`.
-
----
-
-## Cara Menjalankan
-
-* **Library:** Python standar (tanpa library eksternal)
-* Simpan atau jalankan kode di **Google Colab** atau **Jupyter Notebook** lokal.
+> **Eksperimen lanjutan:** jalankan kedua metode untuk beberapa nilai (h), kemudian buat grafik solusi numerik dan galat. Bandingkan biaya evaluasi fungsi dengan peningkatan akurasi.

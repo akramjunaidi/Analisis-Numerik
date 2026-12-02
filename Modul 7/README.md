@@ -1,57 +1,86 @@
-# Modul 7: Integral Numerik (Aturan Trapesium Komposit)
+# Modul 7 — Integral Numerik: Aturan Trapesium Komposit
 
-Implementasi metode **Aturan Trapesium Komposit (*Composite Trapezoidal Rule*)** untuk menghitung hampiran nilai integral tentu:
-$$I = \int_{0,2}^{2,6} e^{-x^2}\,dx$$
-pada empat variasi jumlah subinterval $n \in \{6, 12, 18, 24\}$ dibandingkan terhadap nilai acuan $I \approx 0,688653$[cite: 10, 11].
+<p align="center">
+  <img src="https://img.shields.io/badge/Topic-Numerical%20Integration-176B87?style=flat-square">
+  <img src="https://img.shields.io/badge/Method-Composite%20Trapezoidal-16A085?style=flat-square">
+</p>
 
----
+## 1. Konteks Permasalahan
 
-## Gambaran & Ilustrasi Konsep
+Integral tentu dapat ditafsirkan sebagai luas daerah di bawah kurva. Ketika antiturunan sulit diperoleh secara analitik, luas dapat dihampiri dengan menjumlahkan luas bangun sederhana.
 
-Fungsi kurva lonceng Gaussian $f(x) = e^{-x^2}$ tidak memiliki bentuk antiturunan elementer sederhana, sehingga luas daerah di bawah kurvanya dihitung dengan memotong-motong area menjadi beberapa bangun trapesium tegak[cite: 11].
+Notebook menghitung:
 
-```text
-  f(x) = e^(-x²)
-   ▲
-   │  ●───●
-   │  │   │\
-   │  │   │ ●───●
-   │  │   │ │   │\
-   │  │   │ │   │ ●───●
-   └──┴───┴─┴───┴─┴───┴──► x
-     0.2         ...  2.6   (Semakin banyak partisi n, potongan makin rapat & akurat!)
+[
+I=\int_{0.2}^{2.6}e^{-x^2}\,dx
+]
+
+dengan beberapa jumlah subinterval, kemudian membandingkan hasilnya dengan nilai acuan sekitar 0.688653.
+
+## 2. Tujuan Pembelajaran
+
+- Memahami integral tentu sebagai akumulasi/luas.
+- Membagi interval menjadi subinterval berukuran seragam.
+- Mengimplementasikan aturan trapesium komposit.
+- Menganalisis pengaruh ukuran langkah terhadap galat.
+
+## 3. Landasan Teori
+
+Untuk interval ([a,b]) yang dibagi menjadi (n) subinterval:
+
+[
+h=\frac{b-a}{n}
+]
+
+Aturan trapesium komposit:
+
+[
+T_n=\frac{h}{2}\left[f(x_0)+2\sum_{i=1}^{n-1}f(x_i)+f(x_n)\right]
+]
+
+Untuk fungsi dengan turunan kedua yang memadai, galat global metode ini berorde (O(h^2)).
+
+## 4. Ilustrasi Proses
+
+```mermaid
+flowchart TD
+ A["Tentukan fungsi dan interval [a,b]"] --> B["Pilih jumlah subinterval n"]
+ B --> C["Hitung h = (b-a)/n"]
+ C --> D["Evaluasi fungsi di titik partisi"]
+ D --> E["Jumlahkan luas trapesium"]
+ E --> F["Hitung galat terhadap nilai acuan"]
+ F --> G["Ulangi dengan n lebih besar"]
 ```
 
-* **Analogi Sederhana:** Bayangkan kamu ingin mengukur luas sebidang tanah yang salah satu sisinya melengkung seperti bukit[cite: 11]. Jika tanah itu hanya ditutup oleh 6 papan trapesium lebar ($n = 6$), masih ada celah kosong di bagian lengkungan atas. Namun, jika dipotong menjadi 24 bilah trapesium tipis ($n = 24$), atap papan akan mengikuti bentuk lengkungan bukit dengan sangat rapat sehingga luasnya hampir persis sama dengan luas aslinya[cite: 10, 11].
+```text
+f(x)
+ ▲       ╭───╮
+ │     ╱ │   ╲
+ │   ╱╱  │    ╲
+ │  ┌─┐ ┌─┐ ┌─┐
+ └──┴─┴─┴─┴─┴─┴────────> x
+    Trapesium komposit
+```
 
----
+## 5. Hasil Eksperimen
 
-## Alur Kerja Kode
+| Jumlah partisi (n) | Langkah (h) | Hasil integral | Galat absolut |
+|---:|---:|---:|---:|
+| 6 | 0.400000 | 0.69378379 | 0.00513079 |
+| 12 | 0.200000 | 0.68991899 | 0.00126599 |
+| 18 | 0.133333 | 0.68921419 | 0.00056119 |
+| 24 | 0.100000 | **0.68896828** | **0.00031528** |
 
-1. **Definisi Integran:** Mendefinisikan fungsi $f(x) = e^{-x^2}$ menggunakan `np.exp(-x**2)`[cite: 10].
-2. **Partisi Selang (`trapesium`):**
-   * Menghitung lebar setiap segmen `h = (b - a) / n`[cite: 10].
-   * Membentuk array titik partisi seragam sebanyak `n + 1` titik menggunakan `np.linspace(a, b, n + 1)`[cite: 10].
-3. **Rumus Trapesium Komposit:** Menghitung luas total dengan menjumlahkan ujung awal `y[0]`, dua kali seluruh titik tengah `2 * np.sum(y[1:-1])`, dan ujung akhir `y[-1]`, lalu dikalikan `h / 2`[cite: 10].
-4. **Pengujian Multi-Partisi:** Menjalankan loop untuk `n = [6, 12, 18, 24]` dan menghitung galat absolut `abs(I_acuan - hasil)`[cite: 10].
+Semakin banyak partisi pada eksperimen ini, hasil mendekati nilai acuan. Penurunan galat tersebut konsisten dengan sifat orde dua metode trapesium untuk fungsi yang cukup mulus.
 
----
+## 6. Interpretasi
 
-## Perbandingan Hasil & Pengaruh Jumlah Partisi ($n$)
+Memperbanyak partisi mempersempit lebar setiap trapesium sehingga pendekatan garis lurus pada tiap segmen lebih mengikuti bentuk kurva. Namun, jumlah partisi yang lebih besar juga menambah evaluasi fungsi dan biaya komputasi.
 
-| Jumlah Partisi ($n$) | Lebar Langkah ($h$) | Nilai Integral Numerik | Nilai Acuan | Galat Absolut | Rasio Penurunan Galat |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **6** | `0.400000`[cite: 10] | `0.69378379`[cite: 10] | `0.688653`[cite: 10] | `0.00513079`[cite: 10] | Acuan awal |
-| **12** | `0.200000`[cite: 10] | `0.68991899`[cite: 10] | `0.688653`[cite: 10] | `0.00126599`[cite: 10] | Turun **~4x lipat** dari $n=6$[cite: 10, 11] |
-| **18** | `0.133333`[cite: 10] | `0.68921419`[cite: 10] | `0.688653`[cite: 10] | `0.00056119`[cite: 10] | Turun **~9x lipat** dari $n=6$[cite: 10, 11] |
-| **24** | `0.100000`[cite: 10] | **`0.68896828`**[cite: 10] | `0.688653`[cite: 10] | **`0.00031528`**[cite: 10] | Turun **~16x lipat** dari $n=6$[cite: 10, 11] |
+## 7. Menjalankan Praktikum
 
-> **Catatan Akurasi:** Aturan Trapesium Komposit memiliki galat berorde $O(h^2)$ atau berbanding terbalik dengan $1/n^2$, sehingga setiap kali jumlah partisi $n$ digandakan menjadi dua kali lipat, nilai galatnya otomatis menyusut menjadi seperempatnya[cite: 11].
+- **Notebook:** [Integral Turunan.ipynb](./Integral%20Turunan.ipynb)
+- **Library:** `numpy`
+- **Platform:** Google Colab atau Jupyter Notebook
 
----
-
-## Cara Menjalankan
-
-* **File Notebook:** `Integral Turunan.ipynb` *(berisi kode Metode Integral Numerik)*[cite: 10, 12]
-* **Library:** `numpy`[cite: 10]
-* Jalankan sel kode di **Google Colab** atau **Jupyter Notebook** lokal.
+> **Eksperimen lanjutan:** bandingkan aturan trapesium dengan aturan Simpson pada fungsi dan interval yang sama. Plot galat terhadap (n) untuk melihat laju konvergensinya.
